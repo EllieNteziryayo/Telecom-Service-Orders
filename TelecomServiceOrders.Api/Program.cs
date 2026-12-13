@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TelecomServiceOrders.Api.Data;
+using TelecomServiceOrders.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,11 +16,23 @@ var connectionString =
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
+builder.Services.AddScoped<CustomerService>();
+builder.Services.AddScoped<ServiceOrderService>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint(
+            "/openapi/v1.json",
+            "Telecom Service Orders API v1");
+
+        options.DocumentTitle = "Telecom Service Orders API";
+    });
 }
 
 app.UseHttpsRedirection();
