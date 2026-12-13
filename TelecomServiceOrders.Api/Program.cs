@@ -18,6 +18,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<ServiceOrderService>();
+builder.Services.AddScoped<TechnicianService>();
+builder.Services.AddScoped<AppointmentService>();
 
 var app = builder.Build();
 
