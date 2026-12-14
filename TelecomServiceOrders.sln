@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TelecomServiceOrders.Api", "TelecomServiceOrders.Api\TelecomServiceOrders.Api.csproj", "{897E1F0F-63C6-449C-8C16-47FC756DCB1B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TelecomServiceOrders.Tests", "TelecomServiceOrders.Tests\TelecomServiceOrders.Tests.csproj", "{59BA99BA-DD6C-4484-9335-459EC6B36C50}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,18 @@ Global
 		{897E1F0F-63C6-449C-8C16-47FC756DCB1B}.Release|x64.Build.0 = Release|Any CPU
 		{897E1F0F-63C6-449C-8C16-47FC756DCB1B}.Release|x86.ActiveCfg = Release|Any CPU
 		{897E1F0F-63C6-449C-8C16-47FC756DCB1B}.Release|x86.Build.0 = Release|Any CPU
+		{59BA99BA-DD6C-4484-9335-459EC6B36C50}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{59BA99BA-DD6C-4484-9335-459EC6B36C50}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{59BA99BA-DD6C-4484-9335-459EC6B36C50}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{59BA99BA-DD6C-4484-9335-459EC6B36C50}.Debug|x64.Build.0 = Debug|Any CPU
+		{59BA99BA-DD6C-4484-9335-459EC6B36C50}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{59BA99BA-DD6C-4484-9335-459EC6B36C50}.Debug|x86.Build.0 = Debug|Any CPU
+		{59BA99BA-DD6C-4484-9335-459EC6B36C50}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{59BA99BA-DD6C-4484-9335-459EC6B36C50}.Release|Any CPU.Build.0 = Release|Any CPU
+		{59BA99BA-DD6C-4484-9335-459EC6B36C50}.Release|x64.ActiveCfg = Release|Any CPU
+		{59BA99BA-DD6C-4484-9335-459EC6B36C50}.Release|x64.Build.0 = Release|Any CPU
+		{59BA99BA-DD6C-4484-9335-459EC6B36C50}.Release|x86.ActiveCfg = Release|Any CPU
+		{59BA99BA-DD6C-4484-9335-459EC6B36C50}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

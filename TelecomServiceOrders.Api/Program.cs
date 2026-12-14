@@ -8,13 +8,18 @@ builder.Services.AddControllers();
 
 builder.Services.AddOpenApi();
 
-var connectionString =
-    builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException(
-        "Database connection string is missing.");
+builder.Services.AddDbContext<AppDbContext>((services, options) =>
+{
+    var configuration =
+        services.GetRequiredService<IConfiguration>();
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    var connectionString =
+        configuration.GetConnectionString("DefaultConnection")
+        ?? throw new InvalidOperationException(
+            "Database connection string is missing.");
+
+    options.UseNpgsql(connectionString);
+});
 
 builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<ServiceOrderService>();
@@ -44,3 +49,7 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program
+{
+}

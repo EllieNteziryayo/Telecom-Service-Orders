@@ -146,20 +146,9 @@ public class ServiceOrderService
 
         var previousStatus = order.Status;
 
-        var validTransition = newStatus switch
-        {
-            OrderStatus.InstallationCompleted =>
-                previousStatus == OrderStatus.Scheduled,
-
-            OrderStatus.Active =>
-                previousStatus == OrderStatus.InstallationCompleted,
-
-            OrderStatus.Cancelled =>
-                previousStatus == OrderStatus.Created ||
-                previousStatus == OrderStatus.Scheduled,
-
-            _ => false
-        };
+   var validTransition = OrderStatusRules.CanTransition(
+    previousStatus,
+    newStatus);
 
         if (!validTransition)
         {
