@@ -55,10 +55,17 @@ public class ServiceOrderService
         return MapOrder(order);
     }
 
-    public async Task<List<ServiceOrderDto>> GetOrdersAsync()
+    public async Task<List<ServiceOrderDto>> GetOrdersAsync(
+        OrderStatus? status = null)
     {
-        var orders = await _context.ServiceOrders
-            .AsNoTracking()
+        var query = _context.ServiceOrders.AsNoTracking();
+
+        if (status.HasValue)
+        {
+            query = query.Where(o => o.Status == status.Value);
+        }
+
+        var orders = await query
             .OrderByDescending(o => o.CreatedAt)
             .ToListAsync();
 
@@ -92,44 +99,163 @@ public class ServiceOrderService
         return (order, affectedRows == 0 && order != null);
     }
 
-    public async Task<(ServiceOrderDto? Order, bool Conflict)>
+    public Task<(ServiceOrderDto? Order, bool Conflict)>
+        CompleteInstallationAsync(int id)
+    {
+        return ChangeStatusAsync(
+            id,
+            OrderStatus.InstallationCompleted,
+            "Installation completed.");
+    }
+
+    public Task<(ServiceOrderDto? Order, bool Conflict)>
+        ActivateOrderAsync(int id)
+    {
+        return ChangeStatusAsync(
+            id,
+            OrderStatus.Active,
+            "Internet service activated.");
+    }
+
+    public Task<(ServiceOrderDto? Order, bool Conflict)>
         CancelOrderAsync(int id)
+    {
+        return ChangeStatusAsync(
+            id,
+            OrderStatus.Cancelled,
+            "Service order cancelled.");
+    }
+
+    private async Task<(ServiceOrderDto? Order, bool Conflict)>
+        ChangeStatusAsync(
+            int id,
+            OrderStatus newStatus,
+            string notes)
     {
         await using var transaction =
             await _context.Database.BeginTransactionAsync();
+
+        var order = await _context.ServiceOrders
+            .AsNoTracking()
+            .FirstOrDefaultAsync(o => o.Id == id);
+
+        if (order == null)
+        {
+            return (null, false);
+        }
+
+        var previousStatus = order.Status;
+
+        var validTransition = newStatus switch
+        {
+            OrderStatus.InstallationCompleted =>
+                previousStatus == OrderStatus.Scheduled,
+
+            OrderStatus.Active =>
+                previousStatus == OrderStatus.InstallationCompleted,
+
+            OrderStatus.Cancelled =>
+                previousStatus == OrderStatus.Created ||
+                previousStatus == OrderStatus.Scheduled,
+
+            _ => false
+        };
+
+        if (!validTransition)
+        {
+            return (MapOrder(order), true);
+        }
 
         var now = DateTime.UtcNow;
 
         var affectedRows = await _context.ServiceOrders
             .Where(o => o.Id == id &&
-                        o.Status == OrderStatus.Created)
+                        o.Status == previousStatus)
             .ExecuteUpdateAsync(setters => setters
-                .SetProperty(o => o.Status, OrderStatus.Cancelled)
+                .SetProperty(o => o.Status, newStatus)
                 .SetProperty(o => o.UpdatedAt, now));
 
         if (affectedRows == 0)
         {
-            var existingOrder = await GetOrderAsync(id);
+            return (await GetOrderAsync(id), true);
+        }
 
-            return (existingOrder, existingOrder != null);
+        if (newStatus == OrderStatus.InstallationCompleted)
+        {
+            var completedAppointments = await _context.Appointments
+                .Where(a => a.ServiceOrderId == id &&
+                            !a.IsCancelled &&
+                            !a.IsCompleted)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(a => a.IsCompleted, true));
+
+            if (completedAppointments != 1)
+            {
+                return (MapOrder(order), true);
+            }
+        }
+
+        if (newStatus == OrderStatus.Cancelled &&
+            previousStatus == OrderStatus.Scheduled)
+        {
+            var cancelledAppointments = await _context.Appointments
+                .Where(a => a.ServiceOrderId == id &&
+                            !a.IsCompleted &&
+                            !a.IsCancelled)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(a => a.IsCancelled, true));
+
+            if (cancelledAppointments != 1)
+            {
+                return (MapOrder(order), true);
+            }
         }
 
         _context.OrderStatusHistories.Add(new OrderStatusHistory
         {
             ServiceOrderId = id,
-            PreviousStatus = OrderStatus.Created,
-            NewStatus = OrderStatus.Cancelled,
+            PreviousStatus = previousStatus,
+            NewStatus = newStatus,
             ChangedAt = now,
-            Notes = "Service order cancelled."
+            Notes = notes
         });
 
         await _context.SaveChangesAsync();
 
-        var order = await GetOrderAsync(id);
+        var updatedOrder = await GetOrderAsync(id);
 
         await transaction.CommitAsync();
 
-        return (order, false);
+        return (updatedOrder, false);
+    }
+
+    public async Task<List<OrderStatusHistoryDto>?>
+        GetOrderHistoryAsync(int id)
+    {
+        var exists = await _context.ServiceOrders
+            .AnyAsync(o => o.Id == id);
+
+        if (!exists)
+        {
+            return null;
+        }
+
+        var history = await _context.OrderStatusHistories
+            .AsNoTracking()
+            .Where(h => h.ServiceOrderId == id)
+            .OrderBy(h => h.ChangedAt)
+            .ThenBy(h => h.Id)
+            .ToListAsync();
+
+        return history.Select(h => new OrderStatusHistoryDto
+        {
+            Id = h.Id,
+            ServiceOrderId = h.ServiceOrderId,
+            PreviousStatus = h.PreviousStatus?.ToString(),
+            NewStatus = h.NewStatus.ToString(),
+            ChangedAt = h.ChangedAt,
+            Notes = h.Notes
+        }).ToList();
     }
 
     private static ServiceOrderDto MapOrder(ServiceOrder order)
