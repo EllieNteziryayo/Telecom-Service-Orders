@@ -146,9 +146,9 @@ public class ServiceOrderService
 
         var previousStatus = order.Status;
 
-   var validTransition = OrderStatusRules.CanTransition(
-    previousStatus,
-    newStatus);
+        var validTransition = OrderStatusRules.CanTransition(
+         previousStatus,
+         newStatus);
 
         if (!validTransition)
         {

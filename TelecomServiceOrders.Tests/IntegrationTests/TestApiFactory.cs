@@ -24,7 +24,9 @@ public class TestApiFactory : WebApplicationFactory<Program>
                 new Dictionary<string, string?>
                 {
                     ["ConnectionStrings:DefaultConnection"] =
-                        _connectionString
+                        _connectionString,
+
+                    ["Kafka:Enabled"] = "false"
                 });
         });
     }

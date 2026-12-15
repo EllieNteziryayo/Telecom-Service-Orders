@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using TelecomServiceOrders.Api.Consumers;
 using TelecomServiceOrders.Api.Data;
+using TelecomServiceOrders.Api.Producers;
 using TelecomServiceOrders.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,6 +27,10 @@ builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<ServiceOrderService>();
 builder.Services.AddScoped<TechnicianService>();
 builder.Services.AddScoped<AppointmentService>();
+
+builder.Services.AddSingleton<InstallationEventProducer>();
+
+builder.Services.AddHostedService<InstallationEventConsumer>();
 
 var app = builder.Build();
 
